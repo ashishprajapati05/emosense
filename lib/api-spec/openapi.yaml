@@ -1,15 +1,18 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: MoodMarket API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: rooms
+    description: Room operations
+  - name: submissions
+    description: Mood submission operations
 paths:
   /healthz:
     get:
@@ -24,6 +27,122 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /rooms/create:
+    post:
+      operationId: createRoom
+      tags: [rooms]
+      summary: Create a new room
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRoomBody"
+      responses:
+        "201":
+          description: Room created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+        "400":
+          description: Invalid input
+
+  /rooms/{roomId}/validate:
+    get:
+      operationId: validateRoom
+      tags: [rooms]
+      summary: Validate that a room exists and is active
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Room found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+        "404":
+          description: Room not found
+
+  /rooms/{roomId}/submit:
+    post:
+      operationId: submitMood
+      tags: [submissions]
+      summary: Submit a mood to a room
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitMoodBody"
+      responses:
+        "201":
+          description: Mood submitted successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Submission"
+        "400":
+          description: Invalid input or cooldown active
+        "404":
+          description: Room not found
+
+  /rooms/{roomId}/stats:
+    get:
+      operationId: getRoomStats
+      tags: [rooms]
+      summary: Get aggregated stats for a room
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Room statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoomStats"
+        "404":
+          description: Room not found
+
+  /rooms/{roomId}/feed:
+    get:
+      operationId: getRoomFeed
+      tags: [rooms]
+      summary: Get recent submissions feed for a room
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Recent submissions feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Submission"
+        "404":
+          description: Room not found
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +153,129 @@ components:
       required:
         - status
 
+    CreateRoomBody:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [Office, College, Event]
+      required:
+        - name
+        - type
+
+    Room:
+      type: object
+      properties:
+        roomId:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+        createdAt:
+          type: string
+        isActive:
+          type: boolean
+        isPaused:
+          type: boolean
+      required:
+        - roomId
+        - name
+        - type
+        - createdAt
+        - isActive
+        - isPaused
+
+    SubmitMoodBody:
+      type: object
+      properties:
+        mood:
+          type: string
+          enum: [frustrated, anxious, burnt-out, neutral, focused, excited, happy, inspired]
+        intensity:
+          type: integer
+          minimum: 1
+          maximum: 10
+        note:
+          type: ["string", "null"]
+        sessionId:
+          type: string
+      required:
+        - mood
+        - intensity
+        - sessionId
+
+    Submission:
+      type: object
+      properties:
+        id:
+          type: string
+        roomId:
+          type: string
+        mood:
+          type: string
+        intensity:
+          type: integer
+        note:
+          type: ["string", "null"]
+        sessionId:
+          type: string
+        timestamp:
+          type: string
+      required:
+        - id
+        - roomId
+        - mood
+        - intensity
+        - sessionId
+        - timestamp
+
+    MoodCount:
+      type: object
+      properties:
+        mood:
+          type: string
+        count:
+          type: integer
+        percentage:
+          type: number
+      required:
+        - mood
+        - count
+        - percentage
+
+    RoomStats:
+      type: object
+      properties:
+        roomId:
+          type: string
+        totalSubmissions:
+          type: integer
+        positivityScore:
+          type: number
+        collectiveVibe:
+          type: string
+        vibeEmoji:
+          type: string
+        moodCounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/MoodCount"
+        burnoutRatio:
+          type: number
+        burnoutAlert:
+          type: boolean
+        activeUsers:
+          type: integer
+      required:
+        - roomId
+        - totalSubmissions
+        - positivityScore
+        - collectiveVibe
+        - vibeEmoji
+        - moodCounts
+        - burnoutRatio
+        - burnoutAlert
+        - activeUsers

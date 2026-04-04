@@ -1,0 +1,286 @@
+Build a real-time anonymous mood tracking web application 
+called "MoodMarket — Emotions as Economy" using MERN stack.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+IMPORTANT TECHNICAL RULES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- Frontend: React + TailwindCSS
+- Backend: Node.js + Express + Socket.io
+- Database: MongoDB + Mongoose (all room and 
+  submission data stored here)
+- Browser Storage: localStorage only for:
+  * User's anonymous session ID
+  * Last joined room code
+  * User's cooldown timer expiry time
+  * Dark/light mode preference
+- No user authentication anywhere
+- No login, no signup, no passwords
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PHASE 1 — CORE FEATURES (Build These First)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 1 — ROOM SYSTEM
+
+Create Room Page (/create):
+- Input field: Room Name (e.g. "Engineering Team")
+- Dropdown: Room Type (Office / College / Event)
+- On submit → generate unique 6-character 
+  alphanumeric Room Code (e.g. "MK4X2R")
+- Save room to MongoDB with schema:
+  {
+    roomId: String (6-char unique code),
+    name: String,
+    type: String,
+    createdAt: Date,
+    isActive: Boolean,
+    isPaused: Boolean
+  }
+- After creation show:
+  * The 6-character room code in big text
+  * Copy button for the code
+  * Admin dashboard link
+  * Member join link
+- Store adminToken in localStorage so admin 
+  can access admin dashboard later
+
+Join Room Page (/join):
+- Single input: enter 6-character room code
+- Validate room exists in MongoDB
+- If valid → redirect to /room/:roomId/submit
+- Store roomId in localStorage
+- Auto-generate anonymous sessionId using 
+  crypto.randomUUID() and store in localStorage
+- Show error if room not found or expired
+
+---
+
+STEP 2 — MOOD SUBMIT PAGE (/room/:roomId/submit)
+
+- Show 8 mood buttons in a 4x2 grid:
+  😤 Frustrated | 😰 Anxious 
+  🥴 Burnt Out  | 😐 Neutral
+  🎯 Focused    | 🚀 Excited
+  😄 Happy      | ✨ Inspired
+
+- Intensity slider: 1 to 10
+
+- Optional text note: max 100 characters, 
+  placeholder: "What's on your mind? (anonymous)"
+
+- Submit button: "Drop into Market"
+
+- On submit → POST to /api/rooms/:roomId/submit
+  Save to MongoDB Submission collection:
+  {
+    roomId: String,
+    mood: String,
+    intensity: Number,
+    note: String,
+    sessionId: String (from localStorage),
+    timestamp: Date
+  }
+  MongoDB TTL index: auto-delete after 24 hours
+
+- After submit:
+  * Show success message
+  * Start 30-minute cooldown timer
+  * Store cooldown expiry in localStorage:
+    key: "cooldown_[roomId]"
+    value: timestamp of expiry
+  * Show countdown timer on page
+  * When cooldown active → disable submit button
+    and show "Next submission in: MM:SS"
+
+- On page load → check localStorage for 
+  active cooldown, restore timer if exists
+
+---
+
+STEP 3 — REAL-TIME via SOCKET.IO
+
+Server side:
+- When submission saved to MongoDB → emit 
+  "new_mood" event to all clients in that 
+  Socket.io room
+- Payload: { mood, intensity, timestamp }
+- Each MoodMarket room = separate Socket.io room
+- On client connect → socket.join(roomId)
+
+Client side:
+- Connect to Socket.io on dashboard load
+- Listen for "new_mood" event
+- Update all stats instantly without refresh
+- Show "LIVE" pulsing green badge when connected
+- Show "Reconnecting..." when disconnected
+
+---
+
+STEP 4 — LIVE DASHBOARD (/room/:roomId/dashboard)
+
+Show these 4 things, all updating in real-time:
+
+1. Collective Vibe Card:
+   Calculate from all submissions in last 24hrs:
+   - 70%+ positive → 🔥 "High Energy"
+   - 50-70% positive → ⚡ "Mostly Positive"  
+   - 35-50% positive → 🌤️ "Mixed Signals"
+   - 20-35% positive → 🌧️ "Low Energy"
+   - Below 20% → 🌩️ "Stressed Out"
+   Positive moods: excited, happy, focused, inspired
+   Negative moods: frustrated, anxious, burnt-out, neutral
+
+2. Mood Distribution Bars:
+   Show all 8 moods with percentage bars
+   Each mood bar in its own color
+   Updates live on every new submission
+
+3. Live Activity Feed:
+   Last 10 submissions showing:
+   emoji + mood name + intensity + time ago
+   New entries slide in from top with animation
+
+4. Stats Row:
+   - Total submissions (live counter)
+   - Active users count (Socket.io connected clients)
+   - Positivity Score percentage
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PHASE 2 — WOW FEATURES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 5 — BURNOUT ALERT SYSTEM
+
+- After every new submission calculate:
+  burnoutRatio = (frustrated + anxious + 
+  burnt-out submissions) / total submissions
+
+- If burnoutRatio >= 0.40:
+  * Emit "burnout_alert" Socket.io event 
+    to entire room
+  * Show red alert banner on ALL connected 
+    dashboards simultaneously:
+    "⚠️ High stress detected in this group. 
+     Consider taking a break."
+  * Banner animates in smoothly
+  * Store alert state: emit to new joiners too
+
+- If burnoutRatio drops below 0.35:
+  * Emit "burnout_clear" event
+  * Banner dismisses on all screens
+
+---
+
+STEP 6 — POSITIVITY SCORE CARD
+
+- Large percentage number displayed prominently
+- Color changes based on score:
+  60%+ → green
+  40-60% → yellow  
+  Below 40% → red
+- Small label below: "of the group is positive"
+- Animates number change smoothly on update
+
+---
+
+STEP 7 — MOOD GLOW EFFECT
+
+On mood button selection:
+- Selected button scales up slightly (1.05x)
+- Border glows in that mood's color
+- Background fills with mood color at 15% opacity
+- Unselected buttons dim slightly
+- Smooth CSS transition 0.2s ease
+
+Mood colors:
+Frustrated: #ef4444
+Anxious: #f97316
+Burnt-out: #6366f1
+Neutral: #6b7280
+Focused: #06b6d4
+Excited: #10b981
+Happy: #f59e0b
+Inspired: #ec4899
+
+---
+
+STEP 8 — QR CODE
+
+- After room creation, generate QR code for 
+  the join URL automatically
+- Use "qrcode" npm package
+- Show QR code on Create Room success page
+- Also show QR on Admin Dashboard
+- "Scan to join" label below QR
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PHASE 3 — POLISH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 9 — MOBILE RESPONSIVE
+- All pages work perfectly on 375px width
+- Mood grid: 2x4 on mobile, 4x2 on desktop
+- Dashboard cards stack vertically on mobile
+- Touch-friendly button sizes (min 44px)
+
+STEP 10 — CONNECTION STATUS BADGE
+- Top right corner of dashboard
+- Green pulsing dot + "LIVE" when connected
+- Yellow dot + "Reconnecting..." when lost
+- Socket.io auto-reconnect enabled
+
+STEP 11 — CONFETTI
+- When positivity score crosses 80% threshold
+- Trigger confetti animation using 
+  "canvas-confetti" npm package
+- Runs for 3 seconds then stops
+- Only triggers once per crossing (not repeatedly)
+- Store last confetti trigger score in 
+  localStorage to prevent repeat
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DESIGN SYSTEM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Background: #0a0a0f
+Surface cards: #12121a
+Borders: #1e1e2e
+Primary text: #e8e8f0
+Muted text: #4a4a6a
+Accent purple: #7c3aed
+Accent pink: #ec4899
+
+Heading font: Syne (Google Fonts)
+Body font: DM Mono (Google Fonts)
+
+Card style: dark background + subtle border + 
+slight border-radius (16px)
+No pure white backgrounds anywhere
+Smooth transitions on all interactive elements
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LOCALSTORAGE KEYS REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+"mm_session_id"     → anonymous user session ID
+"mm_last_room"      → last joined room code
+"mm_admin_[roomId]" → admin token for that room
+"mm_cooldown_[roomId]" → cooldown expiry timestamp
+"mm_theme"          → "dark" or "light"
+"mm_confetti_[roomId]" → last confetti score
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+API ENDPOINTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+POST /api/rooms/create
+POST /api/rooms/:roomId/submit  
+GET  /api/rooms/:roomId/stats
+GET  /api/rooms/:roomId/feed
+GET  /api/rooms/:roomId/validate
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGES SUMMARY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+/             → Landing page
+/create       → Create a room (admin)
+/join         → Join with room code (member)
+/room/:id/submit    → Submit mood
+/room/:id/dashboard → Live dashboard (everyone)
