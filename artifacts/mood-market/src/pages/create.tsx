@@ -74,27 +74,27 @@ export default function CreateRoom() {
     const joinUrl = `${window.location.origin}${import.meta.env.BASE_URL}room/${createdRoom.id}/submit`;
     
     return (
-      <div className="min-h-screen flex items-center justify-center p-6">
-        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md">
-          <Card className="border-primary/20 bg-card">
+      <div className="min-h-[100dvh] flex items-center justify-center p-6">
+        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md z-10">
+          <Card className="glass-card border-primary/20">
             <CardHeader className="text-center pb-2">
               <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-4">
                 <Share2 className="w-6 h-6 text-primary" />
               </div>
               <CardTitle className="text-3xl font-sans" data-testid="text-room-name">{createdRoom.name}</CardTitle>
-              <CardDescription className="text-lg">Room created successfully</CardDescription>
+              <CardDescription className="text-lg font-mono">Market created successfully</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6 pt-4">
-              <div className="flex flex-col items-center justify-center space-y-4 p-6 bg-background rounded-lg border border-border">
-                <span className="text-sm text-muted-foreground uppercase tracking-wider font-bold">Room Code</span>
+              <div className="flex flex-col items-center justify-center space-y-4 p-6 bg-background/50 rounded-lg border border-border">
+                <span className="text-sm text-muted-foreground uppercase tracking-wider font-bold font-mono">Market Code</span>
                 <div className="text-5xl font-mono font-bold tracking-widest text-primary" data-testid="text-room-id">
                   {createdRoom.id}
                 </div>
                 <Button 
                   variant="outline" 
                   size="sm" 
-                  onClick={() => copyToClipboard(createdRoom.id, "Room code")}
-                  className="mt-2"
+                  onClick={() => copyToClipboard(createdRoom.id, "Market code")}
+                  className="mt-2 font-mono"
                   data-testid="btn-copy-code"
                 >
                   <Copy className="w-4 h-4 mr-2" /> Copy Code
@@ -103,13 +103,14 @@ export default function CreateRoom() {
 
               {qrCodeUrl && (
                 <div className="flex flex-col items-center space-y-3">
-                  <span className="text-sm text-muted-foreground uppercase tracking-wider font-bold">Scan to join</span>
+                  <span className="text-sm text-muted-foreground uppercase tracking-wider font-bold font-mono">Scan to join</span>
                   <div className="p-2 bg-white rounded-xl">
                     <img src={qrCodeUrl} alt="QR Code" className="w-48 h-48" data-testid="img-qrcode" />
                   </div>
                   <Button 
                     variant="link" 
                     onClick={() => copyToClipboard(joinUrl, "Join link")}
+                    className="font-mono"
                     data-testid="btn-copy-link"
                   >
                     Copy Direct Link
@@ -119,13 +120,13 @@ export default function CreateRoom() {
 
               <div className="grid grid-cols-2 gap-4 pt-4">
                 <Link href={`/room/${createdRoom.id}/dashboard`}>
-                  <Button className="w-full" variant="outline" data-testid="link-dashboard">
+                  <Button className="w-full font-mono" variant="outline" data-testid="link-dashboard">
                     Admin Dashboard
                   </Button>
                 </Link>
                 <Link href={`/room/${createdRoom.id}/submit`}>
-                  <Button className="w-full bg-primary hover:bg-primary/90 text-white" data-testid="link-submit">
-                    Join Room <ArrowRight className="w-4 h-4 ml-2" />
+                  <Button className="w-full bg-primary hover:bg-primary/90 text-white font-mono" data-testid="link-submit">
+                    Join Market <ArrowRight className="w-4 h-4 ml-2" />
                   </Button>
                 </Link>
               </div>
@@ -137,18 +138,18 @@ export default function CreateRoom() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 relative">
-      <Link href="/" className="absolute top-6 left-6 text-muted-foreground hover:text-foreground flex items-center">
+    <div className="min-h-[100dvh] flex items-center justify-center p-6 relative">
+      <Link href="/" className="absolute top-6 left-6 text-muted-foreground hover:text-foreground flex items-center font-mono uppercase text-sm tracking-wider font-bold z-10">
         ← Back
       </Link>
       
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md z-10">
         <div className="mb-8 text-center">
-          <h1 className="text-4xl font-bold font-sans mb-2">Create Room</h1>
-          <p className="text-muted-foreground">Start a new market for emotions.</p>
+          <h1 className="text-4xl font-bold font-sans mb-2">Create Market</h1>
+          <p className="text-muted-foreground font-mono">Start a new market for emotions.</p>
         </div>
 
-        <Card className="bg-card border-border">
+        <Card className="glass-card border-border">
           <CardContent className="pt-6">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -157,11 +158,11 @@ export default function CreateRoom() {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Market Name</FormLabel>
+                      <FormLabel className="font-mono uppercase text-xs tracking-wider">Market Name</FormLabel>
                       <FormControl>
                         <Input 
                           placeholder="e.g. Engineering Team Sync" 
-                          className="h-12 bg-background border-border focus-visible:ring-primary" 
+                          className="h-12 bg-background/50 border-border focus-visible:ring-primary font-mono" 
                           data-testid="input-room-name"
                           {...field} 
                         />
@@ -176,17 +177,17 @@ export default function CreateRoom() {
                   name="type"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Market Type</FormLabel>
+                      <FormLabel className="font-mono uppercase text-xs tracking-wider">Market Type</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
-                          <SelectTrigger className="h-12 bg-background border-border" data-testid="select-room-type">
+                          <SelectTrigger className="h-12 bg-background/50 border-border font-mono" data-testid="select-room-type">
                             <SelectValue placeholder="Select type" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="Office">Office / Team</SelectItem>
-                          <SelectItem value="College">College / Class</SelectItem>
-                          <SelectItem value="Event">Event / Gathering</SelectItem>
+                          <SelectItem value="Office" className="font-mono">Office / Team</SelectItem>
+                          <SelectItem value="College" className="font-mono">College / Class</SelectItem>
+                          <SelectItem value="Event" className="font-mono">Event / Gathering</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -196,7 +197,7 @@ export default function CreateRoom() {
 
                 <Button 
                   type="submit" 
-                  className="w-full h-14 text-lg font-bold bg-primary hover:bg-primary/90 text-white rounded-none"
+                  className="w-full h-14 text-lg font-bold bg-primary hover:bg-primary/90 text-white rounded-none font-sans"
                   disabled={createRoomMutation.isPending}
                   data-testid="btn-create-submit"
                 >
@@ -210,3 +211,4 @@ export default function CreateRoom() {
     </div>
   );
 }
+

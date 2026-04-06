@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Api
-  version: 0.1.0
-  description: MoodMarket API specification
+  version: 0.2.0
+  description: emosense.ai API specification
 servers:
   - url: /api
     description: Base API path
@@ -13,13 +13,16 @@ tags:
     description: Room operations
   - name: submissions
     description: Mood submission operations
+  - name: trades
+    description: Emotion trading
+  - name: confessions
+    description: Anonymous confession wall
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -32,7 +35,6 @@ paths:
     post:
       operationId: createRoom
       tags: [rooms]
-      summary: Create a new room
       requestBody:
         required: true
         content:
@@ -41,7 +43,7 @@ paths:
               $ref: "#/components/schemas/CreateRoomBody"
       responses:
         "201":
-          description: Room created successfully
+          description: Room created
           content:
             application/json:
               schema:
@@ -53,7 +55,6 @@ paths:
     get:
       operationId: validateRoom
       tags: [rooms]
-      summary: Validate that a room exists and is active
       parameters:
         - name: roomId
           in: path
@@ -74,7 +75,6 @@ paths:
     post:
       operationId: submitMood
       tags: [submissions]
-      summary: Submit a mood to a room
       parameters:
         - name: roomId
           in: path
@@ -89,13 +89,13 @@ paths:
               $ref: "#/components/schemas/SubmitMoodBody"
       responses:
         "201":
-          description: Mood submitted successfully
+          description: Mood submitted
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Submission"
         "400":
-          description: Invalid input or cooldown active
+          description: Invalid input
         "404":
           description: Room not found
 
@@ -103,7 +103,6 @@ paths:
     get:
       operationId: getRoomStats
       tags: [rooms]
-      summary: Get aggregated stats for a room
       parameters:
         - name: roomId
           in: path
@@ -124,7 +123,6 @@ paths:
     get:
       operationId: getRoomFeed
       tags: [rooms]
-      summary: Get recent submissions feed for a room
       parameters:
         - name: roomId
           in: path
@@ -133,7 +131,7 @@ paths:
             type: string
       responses:
         "200":
-          description: Recent submissions feed
+          description: Recent submissions
           content:
             application/json:
               schema:
@@ -143,6 +141,155 @@ paths:
         "404":
           description: Room not found
 
+  /rooms/{roomId}/heatmap:
+    get:
+      operationId: getRoomHeatmap
+      tags: [rooms]
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 24-hour energy heatmap
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HeatmapHour"
+        "404":
+          description: Room not found
+
+  /rooms/{roomId}/trades:
+    get:
+      operationId: getRoomTrades
+      tags: [trades]
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Trade summary for all moods
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TradeSummary"
+        "404":
+          description: Room not found
+
+  /rooms/{roomId}/trade:
+    post:
+      operationId: executeTrade
+      tags: [trades]
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TradeBody"
+      responses:
+        "201":
+          description: Trade executed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TradeSummary"
+        "400":
+          description: Invalid input
+        "404":
+          description: Room not found
+
+  /rooms/{roomId}/confessions:
+    get:
+      operationId: getConfessions
+      tags: [confessions]
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Confessions list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Confession"
+        "404":
+          description: Room not found
+    post:
+      operationId: postConfession
+      tags: [confessions]
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostConfessionBody"
+      responses:
+        "201":
+          description: Confession posted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Confession"
+        "400":
+          description: Invalid input
+        "404":
+          description: Room not found
+
+  /rooms/{roomId}/confessions/{confessionId}/react:
+    post:
+      operationId: reactToConfession
+      tags: [confessions]
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: confessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReactBody"
+      responses:
+        "200":
+          description: Reaction updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Confession"
+        "404":
+          description: Not found
+
 components:
   schemas:
     HealthStatus:
@@ -150,8 +297,7 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
     CreateRoomBody:
       type: object
@@ -161,9 +307,7 @@ components:
         type:
           type: string
           enum: [Office, College, Event]
-      required:
-        - name
-        - type
+      required: [name, type]
 
     Room:
       type: object
@@ -180,13 +324,7 @@ components:
           type: boolean
         isPaused:
           type: boolean
-      required:
-        - roomId
-        - name
-        - type
-        - createdAt
-        - isActive
-        - isPaused
+      required: [roomId, name, type, createdAt, isActive, isPaused]
 
     SubmitMoodBody:
       type: object
@@ -202,10 +340,7 @@ components:
           type: ["string", "null"]
         sessionId:
           type: string
-      required:
-        - mood
-        - intensity
-        - sessionId
+      required: [mood, intensity, sessionId]
 
     Submission:
       type: object
@@ -224,13 +359,7 @@ components:
           type: string
         timestamp:
           type: string
-      required:
-        - id
-        - roomId
-        - mood
-        - intensity
-        - sessionId
-        - timestamp
+      required: [id, roomId, mood, intensity, sessionId, timestamp]
 
     MoodCount:
       type: object
@@ -241,10 +370,7 @@ components:
           type: integer
         percentage:
           type: number
-      required:
-        - mood
-        - count
-        - percentage
+      required: [mood, count, percentage]
 
     RoomStats:
       type: object
@@ -269,13 +395,114 @@ components:
           type: boolean
         activeUsers:
           type: integer
-      required:
-        - roomId
-        - totalSubmissions
-        - positivityScore
-        - collectiveVibe
-        - vibeEmoji
-        - moodCounts
-        - burnoutRatio
-        - burnoutAlert
-        - activeUsers
+      required: [roomId, totalSubmissions, positivityScore, collectiveVibe, vibeEmoji, moodCounts, burnoutRatio, burnoutAlert, activeUsers]
+
+    HeatmapHour:
+      type: object
+      properties:
+        hour:
+          type: integer
+        submissionCount:
+          type: integer
+        positivityScore:
+          type: number
+      required: [hour, submissionCount, positivityScore]
+
+    MoodTrade:
+      type: object
+      properties:
+        mood:
+          type: string
+        buys:
+          type: integer
+        sells:
+          type: integer
+        net:
+          type: integer
+      required: [mood, buys, sells, net]
+
+    TradeSummary:
+      type: object
+      properties:
+        roomId:
+          type: string
+        trades:
+          type: array
+          items:
+            $ref: "#/components/schemas/MoodTrade"
+        mostBullish:
+          type: ["string", "null"]
+        mostBearish:
+          type: ["string", "null"]
+        totalTrades:
+          type: integer
+        marketSentiment:
+          type: string
+      required: [roomId, trades, totalTrades, marketSentiment]
+
+    TradeBody:
+      type: object
+      properties:
+        mood:
+          type: string
+          enum: [frustrated, anxious, burnt-out, neutral, focused, excited, happy, inspired]
+        action:
+          type: string
+          enum: [buy, sell]
+        sessionId:
+          type: string
+      required: [mood, action, sessionId]
+
+    Confession:
+      type: object
+      properties:
+        id:
+          type: string
+        roomId:
+          type: string
+        sessionId:
+          type: string
+        text:
+          type: string
+        mood:
+          type: string
+        avatar:
+          type: string
+        timestamp:
+          type: string
+        reactions:
+          type: object
+          properties:
+            thumbsUp:
+              type: integer
+            heart:
+              type: integer
+            cry:
+              type: integer
+            laugh:
+              type: integer
+          required: [thumbsUp, heart, cry, laugh]
+      required: [id, roomId, sessionId, text, mood, avatar, timestamp, reactions]
+
+    PostConfessionBody:
+      type: object
+      properties:
+        text:
+          type: string
+        mood:
+          type: string
+        sessionId:
+          type: string
+        avatar:
+          type: string
+      required: [text, mood, sessionId, avatar]
+
+    ReactBody:
+      type: object
+      properties:
+        reaction:
+          type: string
+          enum: [thumbsUp, heart, cry, laugh]
+        sessionId:
+          type: string
+      required: [reaction, sessionId]

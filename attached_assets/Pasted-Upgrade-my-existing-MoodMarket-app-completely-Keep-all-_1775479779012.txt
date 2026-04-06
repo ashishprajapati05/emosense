@@ -1,0 +1,571 @@
+Upgrade my existing MoodMarket app completely.
+Keep all existing functionality but enhance 
+everything with new features below.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. DUAL THEME SYSTEM — Light + Dark Mode
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Add toggle button top-right corner with 
+smooth transition animation (0.3s ease all).
+Store preference in localStorage: "mm_theme"
+
+DARK THEME (existing, upgraded):
+--bg: #0a0a0f
+--surface: #0f0f1a
+--surface2: #13131f
+--border: #1a1a2e
+--text: #e8e8f0
+--muted: #4a4a6a
+--accent: #7c3aed
+--accent2: #ec4899
+
+LIGHT THEME (new):
+--bg: #f0f0ff
+--surface: #ffffff
+--surface2: #f5f3ff
+--border: #e0dffe
+--text: #1a1a2e
+--muted: #8888aa
+--accent: #7c3aed
+--accent2: #ec4899
+
+Light theme specific styles:
+- Cards: white with soft purple shadow
+  box-shadow: 0 4px 24px rgba(124,58,237,0.08)
+- Headers: soft gradient 
+  background: linear-gradient(135deg,#f5f3ff,#fdf2f8)
+- Market Distribution bars: colored fills 
+  with light background track
+- Collective Vibe card: gradient background
+  linear-gradient(135deg,#ede9fe,#fce7f3)
+- Active Users card: light purple tint
+- Positivity score: bold colored number
+- Live Feed: white card with colored left border
+
+Toggle button design:
+- Dark mode: 🌙 Moon icon, dark bg
+- Light mode: ☀️ Sun icon, light bg  
+- Pill shaped toggle with smooth slide animation
+- Position: fixed top-right, always visible
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. COMPLETE VISUAL REDESIGN (Both Themes)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Animated background:
+- Dark: subtle moving radial gradients 
+  purple + pink blobs (CSS keyframe animation)
+- Light: soft pastel moving gradients
+  lavender + rose blobs
+
+Typography:
+- Import Syne (Google Fonts) for ALL headings
+- Import DM Mono for body/stats text
+- "COLLECTIVE VIBE", "MARKET DISTRIBUTION", 
+  "LIVE FEED" labels: gradient text 
+  purple-to-pink, letter-spacing: 3px
+
+Card upgrades:
+- Dark: glassmorphism 
+  background: rgba(15,15,26,0.8)
+  backdrop-filter: blur(20px)
+  border: 1px solid rgba(124,58,237,0.2)
+- Light: frosted glass
+  background: rgba(255,255,255,0.9)
+  backdrop-filter: blur(20px)
+  border: 1px solid rgba(124,58,237,0.15)
+  
+Each mood bar color (apply everywhere):
+Frustrated: #ef4444 (red)
+Anxious: #f97316 (orange)
+Burnt Out: #6366f1 (indigo)
+Neutral: #6b7280 (gray)
+Focused: #06b6d4 (cyan)
+Excited: #10b981 (green)
+Happy: #f59e0b (amber)
+Inspired: #ec4899 (pink)
+
+Market Distribution bars:
+- Each bar uses its own mood color
+- Gradient fill: mood color to lighter shade
+- Animated width from 0 on load
+- Rounded corners on bars
+- Percentage text in mood color
+
+Collective Vibe:
+- "Stressed Out" text: slow pulse animation
+- Weather emoji: larger (60px), drop shadow
+- Background: subtle gradient based on vibe
+
+Positivity Score:
+- 0-39%: #ef4444 red
+- 40-69%: #f59e0b amber
+- 70-100%: #10b981 green
+- Smooth color transition on change
+- Count-up animation on number change
+
+Active Users: pulsing ring animation (purple)
+Total Vol: count-up animation on increment
+Live Feed dot: pulsing green animation
+LIVE FEED title: neon green glow (dark mode)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. MOOD QUIZ WITH SONG & MOVIE SUGGESTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Add "🧠 Discover My Mood" button on submit page.
+
+QUIZ PAGE (/quiz):
+5 questions, one at a time.
+Progress bar at top (animated fill).
+Slide transition between questions.
+Large emoji option cards in 2x2 grid.
+
+Q1: "How is your energy level right now?"
+  ⚡ Buzzing with energy
+  😌 Normal, steady
+  😴 Completely drained
+  🔋 Running on empty
+
+Q2: "When you think about your tasks today..."
+  🚀 Pumped to tackle everything
+  😐 It's just another day
+  😰 Feeling overwhelmed
+  🥴 Can't even start
+
+Q3: "How did you sleep last night?"
+  😴 Amazing, fully rested
+  🌙 Okay, could be better
+  😵 Barely slept at all
+  ☕ Sleep is a myth for me
+
+Q4: "Right now your mind feels..."
+  🎯 Laser sharp and focused
+  💭 A bit scattered
+  🌪️ Complete chaos
+  😶 Totally blank/numb
+
+Q5: "If your mood was weather..."
+  ☀️ Bright sunny clear skies
+  🌤️ Mostly clear, few clouds
+  🌧️ Grey and rainy
+  ⛈️ Full thunderstorm
+
+SCORING:
+Positive answers → excited/happy/focused/inspired
+Negative answers → frustrated/anxious/burnt-out
+Mixed → neutral
+
+RESULT PAGE (right side: media suggestions):
+Layout: LEFT side result + LEFT side submit button
+        RIGHT side: media recommendations panel
+
+LEFT SIDE shows:
+- Giant mood emoji (80px)
+- Mood name in mood color
+- 2-line mood description
+- "🎵 Your Mood Playlist & Watchlist" heading
+- "Submit this mood →" button (pre-fills submit)
+- "Retake Quiz" button
+
+RIGHT SIDE — Media Panel:
+Split into two sections:
+
+SONGS section (top):
+Show 3 YouTube song cards based on mood result.
+
+Mood → Song mapping:
+frustrated: [
+  {title:"Lose Yourself - Eminem", 
+   videoId:"_Yhyp-_hX2s"},
+  {title:"Break Stuff - Limp Bizkit",
+   videoId:"ZpUYjpKg9KY"},
+  {title:"Numb - Linkin Park",
+   videoId:"kXYiU_JCYtU"}
+]
+anxious: [
+  {title:"Breathe Me - Sia",
+   videoId:"SbBenuxFbns"},
+  {title:"The Night Will Always Win - MCR",
+   videoId:"RRKJiM9Njr8"},
+  {title:"Anxiety - Julia Michaels",
+   videoId:"nSDanX1BQIY"}
+]
+burnt-out: [
+  {title:"Tired - Alan Walker",
+   videoId:"nEq45TjnMsM"},
+  {title:"Let Her Go - Passenger",
+   videoId:"RBumgq5yVrA"},
+  {title:"Unwell - Matchbox Twenty",
+   videoId:"W5wjyZkPMEU"}
+]
+neutral: [
+  {title:"Weightless - Marconi Union",
+   videoId:"UfcAVejslrU"},
+  {title:"Clair de Lune - Debussy",
+   videoId:"CvFH_6DNRCY"},
+  {title:"Lo-fi Hip Hop Radio",
+   videoId:"jfKfPfyJRdk"}
+]
+focused: [
+  {title:"Interstellar Theme - Hans Zimmer",
+   videoId:"UDVtMYqUAyw"},
+  {title:"Time - Hans Zimmer",
+   videoId:"RxabLA7UQ9k"},
+  {title:"Deep Focus - Study Music",
+   videoId:"5qap5aO4i9A"}
+]
+excited: [
+  {title:"Can't Stop the Feeling - Timberlake",
+   videoId:"ru0K8uYEZWw"},
+  {title:"Happy - Pharrell Williams",
+   videoId:"ZbZSe6N_BXs"},
+  {title:"Uptown Funk - Bruno Mars",
+   videoId:"OPf0YbXqDm0"}
+]
+happy: [
+  {title:"Good as Hell - Lizzo",
+   videoId:"SmbmeOgWsqE"},
+  {title:"Walking on Sunshine - Katrina",
+   videoId:"iPUmE-tne5U"},
+  {title:"Best Day of My Life - American Authors",
+   videoId:"Y66j_BUCBMY"}
+]
+inspired: [
+  {title:"Eye of the Tiger - Survivor",
+   videoId:"btPJPFnesV4"},
+  {title:"Hall of Fame - The Script",
+   videoId:"mk48xRzuNvA"},
+  {title:"Believer - Imagine Dragons",
+   videoId:"7wtfhZwyrcc"}
+]
+
+MOVIES/VIDEOS section (bottom):
+Show 2 related movie/video suggestions per mood.
+
+Mood → Movies mapping:
+frustrated: [
+  {title:"Whiplash (2014)", 
+   videoId:"7d_jQycdQGo",
+   tag:"Channel frustration into greatness"},
+  {title:"Rocky (1976)",
+   videoId:"2aZak9cMWmg",
+   tag:"Fight back when world pushes you"}
+]
+anxious: [
+  {title:"Inside Out (2015)",
+   videoId:"seMwpP0yeu4",
+   tag:"Understanding your emotions"},
+  {title:"The Secret Life of Walter Mitty",
+   videoId:"QD6cy4PBQPI",
+   tag:"Overcome fear, live fully"}
+]
+burnt-out: [
+  {title:"The Secret (2006)",
+   videoId:"l3pWFRKMNBs",
+   tag:"Rediscover your inner power"},
+  {title:"Eat Pray Love",
+   videoId:"b4RZXS_JLig",
+   tag:"It is okay to rest and reset"}
+]
+neutral: [
+  {title:"Peaceful Warrior (2006)",
+   videoId:"3FeAeKQ9CJQ",
+   tag:"Find meaning in ordinary moments"},
+  {title:"The Pursuit of Happyness",
+   videoId:"DMOBlEcRuw8",
+   tag:"Small steps, big journey"}
+]
+focused: [
+  {title:"The Social Network (2010)",
+   videoId:"lB95KLmpLR8",
+   tag:"Build something remarkable"},
+  {title:"Steve Jobs (2015)",
+   videoId:"aEr6K1bwIVs",
+   tag:"Obsess over what matters"}
+]
+excited: [
+  {title:"The Greatest Showman",
+   videoId:"AHD0p508W34",
+   tag:"Dream bigger than imagination"},
+  {title:"La La Land (2016)",
+   videoId:"0pdqf4P9MB8",
+   tag:"Chase what sets your soul on fire"}
+]
+happy: [
+  {title:"Soul (2020)",
+   videoId:"xOsLIiBStEs",
+   tag:"Celebrate being alive"},
+  {title:"Yes Man (2008)",
+   videoId:"yblLMMg3UOk",
+   tag:"Say yes to everything good"}
+]
+inspired: [
+  {title:"Dead Poets Society",
+   videoId:"veT7LgCCrFk",
+   tag:"Carpe Diem - seize the day"},
+  {title:"Good Will Hunting",
+   videoId:"PtOoaFHMd6c",
+   tag:"You are more than you think"}
+]
+
+MEDIA CARD DESIGN (for both songs + movies):
+- Thumbnail: YouTube thumbnail image
+  URL: https://img.youtube.com/vi/[videoId]/mqdefault.jpg
+- Title text
+- Tag/description in muted color
+- Play button overlay on thumbnail (▶)
+- ON CLICK: open YouTube modal/iframe overlay
+  Show embedded YouTube player in modal
+  Modal: dark overlay + centered iframe
+  iframe src: https://www.youtube.com/embed/[videoId]?autoplay=1
+  Close button top-right of modal (✕)
+- Hover: thumbnail scale 1.05, play button 
+  brightens, card lifts with shadow
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. EMOTION TRADING — Buy & Sell
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+New tab/section: "📈 Emotion Exchange"
+
+Each mood shown as a tradeable asset:
+
+[😤 Frustrated]
+[▲ BUY 12] [▼ SELL 5] [NET: +7 📈]
+
+BUY = "I feel this too"
+SELL = "I am pushing against this mood"
+
+Rules:
+- User can trade each mood only ONCE
+- After trading: button shows "✓ Bought" or 
+  "✓ Sold" and disables
+- Track in localStorage: 
+  key: "mm_trades_[roomId]"
+  value: {frustrated: "buy", excited: "sell"}
+- Store buy/sell counts in MongoDB per mood
+- Real-time update via Socket.io on every trade
+
+Market indicators:
+- Net positive (buys > sells): green 📈 arrow
+- Net negative (sells > buys): red 📉 arrow  
+- Equal: gray ➡️ line
+
+Trading Floor Summary card:
+- 🐂 Most Bullish Mood (most bought)
+- 🐻 Most Bearish Mood (most sold)
+- Overall Market: "Bullish 📈" / "Bearish 📉" 
+  / "Neutral ➡️"
+- Total trades today counter
+
+Trade animation:
+- BUY click: green flash + number increments
+- SELL click: red flash + number increments
+- Both with satisfying micro-animation
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5. MOOD STREAK TRACKER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Track consecutive days user submits mood.
+All stored in localStorage only.
+
+localStorage keys:
+"mm_streak": current streak number
+"mm_last_date": last submission date (ISO)
+"mm_streak_history": last 7 days array
+
+Logic:
+- Submit today → streak +1, update last date
+- Yesterday already submitted → streak continues
+- Miss a day → streak resets to 1
+- Same day again → no change
+
+Show on submit page as badge:
+🔥 5 Day Streak!
+
+Last 7 days mini calendar:
+● ● ● ○ ● ● ○
+(filled = submitted, empty = missed)
+
+Milestone messages:
+3 days: "Consistent! 🎯"
+7 days: "Week Warrior! ⚡"
+14 days: "Mood Master! 👑"
+30 days: "Legendary! 🏆"
+
+Special animation on milestone day:
+sparkle/star burst animation around badge
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6. ANONYMOUS CONFESSIONS WALL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+New section: "🧱 The Wall"
+
+Users post 1-2 line anonymous thoughts.
+Max 120 characters per confession.
+
+Each confession card:
+- Left border 4px in that mood color
+- Random emoji avatar (assigned from sessionId,
+  always same avatar per session):
+  avatars: ["🦊","🐺","🦋","🐸","🦅","🐙",
+            "🦁","🐯","🦄","🐲","🦊","🌚"]
+- Confession text
+- Mood hashtag: #frustrated #excited etc
+- Time ago
+- Reaction buttons: 👍 ❤️ 😢 😂
+  (store reaction counts in MongoDB)
+  User can react once per confession
+  (track in localStorage: "mm_reactions_[roomId]")
+
+Auto-delete: confessions older than 24hrs
+  (MongoDB TTL index on confession collection)
+
+New confession slides in from top with animation.
+Show max 20 confessions, paginate rest.
+
+Light theme: white cards, colored left border,
+  soft shadow
+Dark theme: dark cards, glowing left border
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+7. ENERGY HEATMAP (24-hour view)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Section on dashboard below distribution bars.
+
+Title: "⚡ 24-Hour Energy Map"
+
+Grid: 24 columns (hours 0-23) × 1 row
+Each cell: 32px × 48px rounded square
+
+Color based on positivity at that hour:
+- No data: var(--surface2)
+- 70%+ positive: #10b981 (bright green)
+- 50-70% positive: #06b6d4 (cyan)
+- 35-50% positive: #f59e0b (amber)
+- 20-35% positive: #f97316 (orange)
+- Below 20%: #ef4444 (red)
+
+Opacity based on submission volume:
+- 0 submissions: opacity 0.2
+- 1-3 submissions: opacity 0.5
+- 4+ submissions: opacity 1.0
+
+Hover tooltip on each cell:
+"3 PM · 8 submissions · 62% positive"
+
+Current hour cell: pulsing border animation
+Hour labels (0,6,12,18,24) below grid
+Legend below: 🔴 Stressed → 🟢 Energized
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+8. MOOD WEATHER REPORT (upgrade vibe card)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Replace plain Collective Vibe with animated 
+Weather Report card.
+
+CSS weather animations:
+- 70%+ positive: animated sun with rotating rays
+- 50-70%: sun + drifting cloud
+- 35-50%: grey clouds slowly moving
+- 20-35%: animated rain drops falling
+- Below 20%: lightning bolt flash every 3s
+
+Card title: "TODAY'S EMOTIONAL WEATHER"
+Sub-label: "Feels like: [dynamic text]"
+Dynamic feels-like text:
+  70%+: "Warm & Energetic ☀️"
+  50-70%: "Mild & Motivated 🌤️"  
+  35-50%: "Cool & Uncertain 🌥️"
+  20-35%: "Cold & Heavy 🌧️"
+  Below 20%: "Stormy & Intense ⛈️"
+
+All weather animations: pure CSS only.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+9. SOUND EFFECTS (Web Audio API)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Toggle: 🔊/🔇 button top-right
+Default OFF. Store in localStorage "mm_sound"
+
+Use Web Audio API only (no audio files):
+const ctx = new (window.AudioContext || 
+  window.webkitAudioContext)()
+
+Mood submit: gentle chime 
+  (sine wave, 800Hz, 0.3s, fade out)
+New feed entry: soft pop
+  (sine wave, 400Hz, 0.1s)
+Burnout alert: low warning tone
+  (sawtooth wave, 200Hz, 0.5s)
+Confetti trigger: celebration 
+  (multiple tones ascending, 0.6s)
+Trade buy: ascending beep (600→800Hz)
+Trade sell: descending beep (800→600Hz)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+10. NAVIGATION BAR
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Bottom navigation bar on all main pages:
+
+🏠 Home | 😊 Submit | 🧠 Quiz | 
+📈 Exchange | 🧱 Wall
+
+Design:
+- Dark mode: #0f0f1a bg, purple active tab
+- Light mode: white bg, purple active tab  
+- Active tab: gradient purple-pink background,
+  white icon + label
+- Inactive: muted color
+- Smooth 0.2s transition on tab switch
+- Fixed bottom, full width
+- Safe area padding for mobile notch
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+11. EXISTING UI QUICK UPGRADES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- "COLLECTIVE VIBE" label → purple-pink 
+  gradient text
+- All section labels → gradient text effect
+- Market bars → each bar own color + gradient
+- Live feed entries → slide-in from right 
+  with fade, push old entries down
+- Active Users → +1 pop animation on join
+- Total Vol → count-up animation on increment
+- Room code shown top-right on dashboard
+- Confetti at 80% positivity 
+  (use canvas-confetti npm package)
+- Hover tooltips on all metric cards
+  explaining what they mean
+- Burnout alert banner → smooth slide-down
+  animation, red glow border, shake animation
+- Page load → staggered card reveal animation
+  (cards appear one by one with 100ms delay)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LOCALSTORAGE COMPLETE REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+"mm_theme"              → "dark" / "light"
+"mm_session_id"         → anonymous UUID
+"mm_last_room"          → last room code
+"mm_cooldown_[roomId]"  → expiry timestamp
+"mm_trades_[roomId]"    → {mood: buy/sell}
+"mm_reactions_[roomId]" → {confessionId: emoji}
+"mm_streak"             → streak number
+"mm_last_date"          → ISO date string
+"mm_streak_history"     → [bool x7] array
+"mm_sound"              → true / false
+"mm_avatar_[sessionId]" → emoji character
+"mm_confetti_[roomId]"  → last score number
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+IMPLEMENTATION ORDER (do in this sequence)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Theme system + visual redesign first
+2. Navigation bar
+3. Mood Quiz + Media suggestions
+4. Emotion Trading
+5. Confession Wall  
+6. Streak system
+7. Heatmap
+8. Weather animation upgrade
+9. Sound effects
+10. All micro-animations last

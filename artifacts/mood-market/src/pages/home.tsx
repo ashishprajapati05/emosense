@@ -4,10 +4,7 @@ import { Button } from "@/components/ui/button";
 
 export default function Home() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
-      {/* Decorative background elements */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-[128px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary/10 rounded-full blur-[128px] pointer-events-none" />
+    <div className="min-h-[100dvh] flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
       
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
@@ -24,8 +21,8 @@ export default function Home() {
           >
             Live Sentiment Tracking
           </motion.div>
-          <h1 className="text-6xl md:text-8xl font-bold tracking-tighter" data-testid="heading-title">
-            MoodMarket
+          <h1 className="text-6xl md:text-8xl font-bold tracking-tighter font-sans bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary" data-testid="heading-title">
+            emosense.ai
           </h1>
           <p className="text-xl md:text-2xl text-muted-foreground max-w-xl mx-auto font-mono mt-6 leading-relaxed" data-testid="text-subtitle">
             Emotions as Economy. Trade your moods, measure vibes, and watch group sentiment become a living chart.
@@ -48,3 +45,4 @@ export default function Home() {
     </div>
   );
 }
+

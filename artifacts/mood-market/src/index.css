@@ -51,42 +51,40 @@
 }
 
 :root {
-  --background: 240 20% 5%; /* #0a0a0f */
-  --foreground: 240 20% 92%; /* #e8e8f0 */
-  --border: 240 21% 15%; /* #1e1e2e */
-  --card: 240 18% 8%; /* #12121a */
-  --card-foreground: 240 20% 92%;
-  --card-border: 240 21% 15%;
-  --sidebar: 240 18% 8%;
-  --sidebar-foreground: 240 20% 92%;
-  --sidebar-border: 240 21% 15%;
+  --background: 240 100% 97%; /* #f0f0ff */
+  --foreground: 240 30% 15%;  /* #1a1a2e */
+  --border: 240 60% 92%;      /* #e0dffe */
+  --card: 0 0% 100%;          /* #ffffff */
+  --card-foreground: 240 30% 15%;
+  --card-border: 240 60% 92%;
+  --sidebar: 0 0% 100%;
+  --sidebar-foreground: 240 30% 15%;
+  --sidebar-border: 240 60% 92%;
   --sidebar-primary: 262 83% 58%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 240 21% 15%;
-  --sidebar-accent-foreground: 240 20% 92%;
+  --sidebar-accent: 240 40% 95%;
+  --sidebar-accent-foreground: 240 30% 15%;
   --sidebar-ring: 262 83% 58%;
-  --popover: 240 18% 8%;
-  --popover-foreground: 240 20% 92%;
-  --popover-border: 240 21% 15%;
-  --primary: 262 83% 58%; /* #7c3aed */
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 30% 15%;
+  --popover-border: 240 60% 92%;
+  --primary: 262 83% 58%;     /* #7c3aed */
   --primary-foreground: 0 0% 100%;
-  --secondary: 330 81% 60%; /* #ec4899 */
+  --secondary: 330 81% 60%;   /* #ec4899 */
   --secondary-foreground: 0 0% 100%;
-  --muted: 240 21% 15%;
-  --muted-foreground: 240 18% 35%; /* #4a4a6a */
+  --muted: 240 40% 95%;       /* #f5f3ff */
+  --muted-foreground: 240 20% 60%; /* #8888aa */
   --accent: 262 83% 58%;
   --accent-foreground: 0 0% 100%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
-  --input: 240 21% 15%;
+  --input: 240 60% 92%;
   --ring: 262 83% 58%;
 
   --app-font-sans: 'Syne', sans-serif;
   --app-font-serif: Georgia, serif;
   --app-font-mono: 'DM Mono', monospace;
   --radius: .5rem;
-
-  /* Just copy same to .dark since it's dark mode only */
 }
 
 .dark {
@@ -127,7 +125,7 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply font-sans antialiased bg-background text-foreground transition-colors duration-300;
   }
   
   h1, h2, h3, h4, h5, h6 {
@@ -138,3 +136,78 @@
     @apply font-mono;
   }
 }
+
+/* Global Transition */
+*, *::before, *::after {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 300ms;
+}
+
+/* Background Blobs Animation */
+@keyframes blob-move {
+  0% { transform: translate(0px, 0px) scale(1); }
+  33% { transform: translate(30px, -50px) scale(1.1); }
+  66% { transform: translate(-20px, 20px) scale(0.9); }
+  100% { transform: translate(0px, 0px) scale(1); }
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  z-index: 0;
+  animation: blob-move 15s infinite alternate ease-in-out;
+  pointer-events: none;
+}
+
+/* Glassmorphism/Frosted Cards */
+.glass-card {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.dark .glass-card {
+  background: rgba(15, 15, 26, 0.8);
+  border: 1px solid rgba(124, 58, 237, 0.2);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(124, 58, 237, 0.15);
+}
+
+/* Section Labels */
+.section-label {
+  background: linear-gradient(90deg, #7c3aed, #ec4899);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  font-size: 0.875rem;
+  font-weight: bold;
+}
+
+/* Weather Animations */
+@keyframes sun-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes cloud-drift {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(10px); }
+}
+
+@keyframes rain-fall {
+  0% { transform: translateY(-10px); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: translateY(10px); opacity: 0; }
+}
+
+@keyframes lightning-flash {
+  0%, 95%, 98% { opacity: 0; }
+  96%, 99%, 100% { opacity: 1; }
+}
+
