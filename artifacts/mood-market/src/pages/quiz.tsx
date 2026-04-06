@@ -107,13 +107,18 @@ export default function Quiz() {
   const [answers, setAnswers] = useState<string[]>([]);
   const [result, setResult] = useState<string | null>(null);
   const [activeVideo, setActiveVideo] = useState<string | null>(null);
+  const [isAnswering, setIsAnswering] = useState(false);
 
   const handleAnswer = (value: string) => {
+    if (isAnswering) return;
+    setIsAnswering(true);
+
     const newAnswers = [...answers, value];
     setAnswers(newAnswers);
 
     if (currentStep < QUESTIONS.length - 1) {
       setCurrentStep(prev => prev + 1);
+      setTimeout(() => setIsAnswering(false), 350);
     } else {
       calculateResult(newAnswers);
     }
@@ -272,6 +277,7 @@ export default function Quiz() {
   }
 
   const q = QUESTIONS[currentStep];
+  if (!q) return null;
 
   return (
     <div className="min-h-[100dvh] bg-background flex flex-col items-center justify-center p-4 relative pb-24">
@@ -298,7 +304,7 @@ export default function Quiz() {
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: -50, opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+            className={`grid grid-cols-1 sm:grid-cols-2 gap-4 ${isAnswering ? "pointer-events-none" : ""}`}
           >
             {q.options.map((opt) => (
               <button
